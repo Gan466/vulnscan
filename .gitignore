@@ -1,0 +1,32 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Distribution / packaging
+build/
+dist/
+*.egg-info/
+.eggs/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# vulnscan runtime artifacts
+*.vulnscan_cache/
+.vulnscan_cache/
+report.json
+report.html
+report.csv
+*.log
+
+# Editor/OS cruft
+.vscode/
+.idea/
+.DS_Store
+
+# Env files that might hold tokens (Splunk HEC, etc.)
+.env
+*.env

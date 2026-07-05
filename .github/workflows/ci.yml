@@ -1,0 +1,54 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  lint-and-test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.10", "3.11", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install flake8
+
+      - name: Byte-compile check
+        run: python -m py_compile vulnscan/cli.py vulnscan/core/*.py
+
+      - name: Lint (flake8 - errors only, style is not enforced)
+        run: |
+          flake8 vulnscan --count --select=E9,F63,F7,F82 --show-source --statistics
+
+      - name: Install package
+        run: pip install -e .
+
+      - name: Smoke test - CLI help
+        run: |
+          vulnscan --help
+          vulnscan network --help
+          vulnscan web --help
+          vulnscan target --help
+
+      - name: Smoke test - scan against a local test server
+        run: |
+          python -m http.server 8000 --bind 127.0.0.1 &
+          SERVER_PID=$!
+          sleep 1
+          vulnscan network 127.0.0.1 --ports 8000 --no-cve --format json
+          vulnscan web http://127.0.0.1:8000 --no-cve --format json
+          kill $SERVER_PID
